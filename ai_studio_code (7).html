@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WC2026 | Office Prediction Pool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap');
+        body { font-family: 'Outfit', sans-serif; background-color: #f8fafc; }
+        .group-container { background: white; border-radius: 1.5rem; padding: 1.25rem; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+        .team-card { transition: all 0.2s ease; cursor: pointer; border: 2px solid #f1f5f9; position: relative; }
+        .team-card.selected { border-color: #2563eb; background-color: #eff6ff; }
+        .team-card.selected::after { content: "\f058"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; top: -8px; right: -8px; color: #2563eb; background: white; border-radius: 50%; line-height: 1; }
+        .team-card.disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.8); }
+        .glass-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border-bottom: 2px solid #000; position: sticky; top: 0; z-index: 50; }
+        #participants-list::-webkit-scrollbar { width: 4px; }
+        #participants-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <!-- HEADER -->
+    <nav class="glass-header px-4 py-2">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <img src="https://upload.wikimedia.org/wikipedia/en/thumb/1/17/2026_FIFA_World_Cup_emblem.svg/250px-2026_FIFA_World_Cup_emblem.svg.png" 
+                     alt="FIFA World Cup 2026" class="h-14 md:h-20 w-auto">
+                <div class="hidden sm:block border-l-2 border-slate-200 pl-4">
+                    <h1 class="text-xl font-black text-slate-800 uppercase tracking-tighter">Office <span class="text-blue-600">Predictor</span></h1>
+                    <p class="text-[10px] uppercase tracking-widest font-bold text-slate-400 font-mono">Internal Pool 2026</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-4 items-center">
+                <div class="text-right">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Prize Pool</p>
+                    <p id="prize-pool" class="text-xl md:text-2xl font-black text-green-600 leading-none">RM 0</p>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- SELECTION SECTION -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- USER INFO -->
+                <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
+                    <h2 class="text-lg font-black text-slate-800 uppercase mb-4 flex items-center gap-2">
+                        <span class="bg-blue-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">1</span>
+                        Your Name
+                    </h2>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <input type="text" id="user-name" placeholder="Who is predicting?" 
+                               class="flex-1 bg-slate-50 border-2 border-slate-100 rounded-2xl px-5 py-4 focus:border-blue-500 focus:bg-white outline-none transition-all font-bold text-slate-700">
+                        <div class="bg-blue-50 px-6 py-4 rounded-2xl border border-blue-100 flex items-center justify-between gap-4">
+                            <span class="text-xs font-bold text-blue-400 uppercase tracking-widest">Entry Fee</span>
+                            <span class="text-blue-700 font-black text-lg whitespace-nowrap">RM 60</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TEAMS BY GROUP -->
+                <div>
+                    <div class="flex justify-between items-end mb-6">
+                        <h2 class="text-lg font-black text-slate-800 uppercase flex items-center gap-2">
+                            <span class="bg-blue-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">2</span>
+                            Select 2 Teams
+                        </h2>
+                        <span class="bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-black uppercase shadow-lg">
+                            Picked: <span id="selection-count" class="text-blue-400">0</span> / 2
+                        </span>
+                    </div>
+                    
+                    <div id="groups-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Groups and Teams will be injected here -->
+                    </div>
+
+                    <button onclick="submitEntry()" id="submit-btn" 
+                            class="w-full mt-10 bg-blue-600 hover:bg-blue-700 text-white font-black py-5 rounded-2xl text-xl shadow-xl shadow-blue-100 transition-all active:scale-[0.98] uppercase tracking-widest">
+                        Submit My Entry
+                    </button>
+                </div>
+            </div>
+
+            <!-- LEADERBOARD SECTION -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden sticky top-28">
+                    <div class="p-6 bg-slate-900 flex justify-between items-center">
+                        <h2 class="text-white text-md font-black flex items-center gap-2 uppercase">
+                            <i class="fas fa-list-ol text-blue-400"></i>
+                            Office Entries
+                        </h2>
+                        <span id="total-participants" class="bg-white/10 text-white px-3 py-1 rounded-full text-xs font-black">0</span>
+                    </div>
+                    
+                    <div id="participants-list" class="max-h-[700px] overflow-y-auto p-4 space-y-3">
+                        <!-- List entries -->
+                        <div id="empty-state" class="text-center py-10 opacity-40">
+                            <i class="fas fa-users text-4xl mb-3"></i>
+                            <p class="text-xs font-bold uppercase">No entries yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SUCCESS MODAL -->
+    <div id="modal" class="hidden fixed inset-0 bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4 z-[100]">
+        <div class="bg-white rounded-[3rem] p-10 max-w-sm w-full text-center shadow-2xl">
+            <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 mb-2 uppercase">Entry Recorded!</h3>
+            <p id="modal-text" class="text-slate-500 mb-8 text-sm font-medium leading-relaxed"></p>
+            <button onclick="closeModal()" class="w-full bg-slate-900 text-white font-black py-4 rounded-2xl transition-all uppercase tracking-widest">Back to Dashboard</button>
+        </div>
+    </div>
+
+    <script>
+        // Official Provided Groups & Teams
+        const tournamentData = {
+            "Group A": [ {n: "Czechia", c: "cz"}, {n: "Mexico", c: "mx"}, {n: "South Africa", c: "za"}, {n: "South Korea", c: "kr"} ],
+            "Group B": [ {n: "Bosnia & Herz.", c: "ba"}, {n: "Canada", c: "ca"}, {n: "Qatar", c: "qa"}, {n: "Switzerland", c: "ch"} ],
+            "Group C": [ {n: "Brazil", c: "br"}, {n: "Haiti", c: "ht"}, {n: "Morocco", c: "ma"}, {n: "Scotland", c: "gb-sct"} ],
+            "Group D": [ {n: "Australia", c: "au"}, {n: "Paraguay", c: "py"}, {n: "Turkiye", c: "tr"}, {n: "United States", c: "us"} ],
+            "Group E": [ {n: "Curaçao", c: "cw"}, {n: "Ecuador", c: "ec"}, {n: "Germany", c: "de"}, {n: "Ivory Coast", c: "ci"} ],
+            "Group F": [ {n: "Japan", c: "jp"}, {n: "Netherlands", c: "nl"}, {n: "Sweden", c: "se"}, {n: "Tunisia", c: "tn"} ],
+            "Group G": [ {n: "Belgium", c: "be"}, {n: "Egypt", c: "eg"}, {n: "Iran", c: "ir"}, {n: "New Zealand", c: "nz"} ],
+            "Group H": [ {n: "Cape Verde", c: "cv"}, {n: "Saudi Arabia", c: "sa"}, {n: "Spain", c: "es"}, {n: "Uruguay", c: "uy"} ],
+            "Group I": [ {n: "France", c: "fr"}, {n: "Iraq", c: "iq"}, {n: "Norway", c: "no"}, {n: "Senegal", c: "sn"} ],
+            "Group J": [ {n: "Algeria", c: "dz"}, {n: "Argentina", c: "ar"}, {n: "Austria", c: "at"}, {n: "Jordan", c: "jo"} ],
+            "Group K": [ {n: "Colombia", c: "co"}, {n: "DR Congo", c: "cd"}, {n: "Portugal", c: "pt"}, {n: "Uzbekistan", c: "uz"} ],
+            "Group L": [ {n: "Croatia", c: "hr"}, {n: "England", c: "gb-eng"}, {n: "Ghana", c: "gh"}, {n: "Panama", c: "pa"} ]
+        };
+
+        let selectedTeams = [];
+
+        function init() {
+            const grid = document.getElementById('groups-grid');
+            for (const [groupName, teams] of Object.entries(tournamentData)) {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'group-container';
+                groupDiv.innerHTML = `<h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4 pb-2 border-b border-slate-50">${groupName}</h3>`;
+                
+                const teamList = document.createElement('div');
+                teamList.className = 'grid grid-cols-2 gap-3';
+                
+                teams.forEach(team => {
+                    const card = document.createElement('div');
+                    card.className = 'team-card bg-slate-50 p-3 rounded-xl flex flex-col items-center justify-center text-center';
+                    card.innerHTML = `
+                        <img src="https://flagcdn.com/w80/${team.c}.png" class="w-10 h-6 object-cover rounded-sm shadow-sm mb-2" alt="${team.n}">
+                        <p class="font-bold text-[10px] uppercase tracking-tighter text-slate-700 leading-none">${team.n}</p>
+                    `;
+                    card.onclick = () => toggleTeam(team, card);
+                    teamList.appendChild(card);
+                });
+                
+                groupDiv.appendChild(teamList);
+                grid.appendChild(groupDiv);
+            }
+            renderParticipants();
+        }
+
+        function toggleTeam(team, element) {
+            const index = selectedTeams.findIndex(t => t.n === team.n);
+            if (index > -1) {
+                selectedTeams.splice(index, 1);
+                element.classList.remove('selected');
+            } else if (selectedTeams.length < 2) {
+                selectedTeams.push(team);
+                element.classList.add('selected');
+            }
+            
+            document.getElementById('selection-count').innerText = selectedTeams.length;
+            
+            document.querySelectorAll('.team-card').forEach(card => {
+                if (selectedTeams.length === 2 && !card.classList.contains('selected')) {
+                    card.classList.add('disabled');
+                } else {
+                    card.classList.remove('disabled');
+                }
+            });
+        }
+
+        function submitEntry() {
+            const name = document.getElementById('user-name').value.trim();
+            if (!name) return alert("Please enter your name!");
+            if (selectedTeams.length !== 2) return alert("Pick 2 teams!");
+
+            const entries = JSON.parse(localStorage.getItem('wc_2026_office') || '[]');
+            entries.push({ name, picks: [...selectedTeams], time: new Date().toLocaleTimeString() });
+            localStorage.setItem('wc_2026_office', JSON.stringify(entries));
+
+            document.getElementById('modal-text').innerText = `${name}, you've picked ${selectedTeams[0].n} and ${selectedTeams[1].n}. Total Pool is growing!`;
+            document.getElementById('modal').classList.remove('hidden');
+            
+            renderParticipants();
+            resetForm();
+        }
+
+        function renderParticipants() {
+            const list = document.getElementById('participants-list');
+            const entries = JSON.parse(localStorage.getItem('wc_2026_office') || '[]');
+            
+            document.getElementById('total-participants').innerText = entries.length;
+            document.getElementById('prize-pool').innerText = `RM ${entries.length * 60}`;
+
+            if (entries.length > 0) {
+                document.getElementById('empty-state').classList.add('hidden');
+                list.innerHTML = entries.slice().reverse().map(entry => `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-900 font-black text-xs uppercase tracking-tight mb-2">${entry.name}</p>
+                            <div class="flex gap-2">
+                                ${entry.picks.map(p => `
+                                    <div class="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200">
+                                        <img src="https://flagcdn.com/w40/${p.c}.png" class="w-4 h-2.5 object-cover rounded-xs">
+                                        <span class="text-[8px] font-black text-slate-500 uppercase tracking-tighter">${p.n}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="text-[10px] font-bold text-green-500 uppercase italic">Paid</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('user-name').value = '';
+            selectedTeams = [];
+            document.getElementById('selection-count').innerText = '0';
+            document.querySelectorAll('.team-card').forEach(c => c.classList.remove('selected', 'disabled'));
+        }
+
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+        init();
+    </script>
+</body>
+</html>
